@@ -6,8 +6,8 @@ Inputs : program type, number of qubits (1-200), concurrent users (1-20)
 Outputs: recommended GPU, RAM, CPU and STORAGE
 
 Usage:
-    python quantum_hw_sizer.py                       # interactive prompts
-    python quantum_hw_sizer.py -p qml -q 25 -u 5     # non-interactive
+    python quantum-hardware-sizer.py                       # interactive prompts
+    python quantum-hardware-sizer.py -p qml -q 25 -u 5     # non-interactive
 
 IMPORTANT: this is a rule-of-thumb sizing model, not a benchmark. Numbers are
 approximate and assume all users are active at the same time (worst case).
@@ -15,6 +15,28 @@ Validate against a real benchmark and current vendor specs before buying.
 
 Amitava Chakraborty 16/03/2026
 IBM
+
+
+Sample outputs:
+QML, 25 qubits, 5 users: RTX 5090, 64 GB RAM, 24 cores, 512 GB NVMe.
+Small experiments, 12 qubits, 20 users: no GPU, 64 GB RAM, 24 cores, 512 GB NVMe.
+QNN, 150 qubits, 10 users: no GPU, 128 GB RAM, 96 cores, 2 TB NVMe.
+QNN, 30 qubits, 20 users: 2× B200, 192 GB RAM, 128 cores, 2 TB NVMe.
+
+Details: How it decides:
+
+* Up to 32 qubits it sizes an exact statevector. 
+* Above 32 it switches to MPS (approximate, CPU-bound), so no GPU is recommended.
+* From 27 qubits it limits heavy jobs to 2 at a time through a queue.
+* It assumes all users are active at once, which is the worst case.
+* GPU choice depends on both memory and bandwidth.
+
+Caveat: this is a rule-of-thumb model, 
+and the constants are tunable at the top of the file. 
+The bandwidth heuristic is calibrated to my earlier estimates, 
+not to real benchmarks. 
+Run a benchmark on your own hardware and check current vendor specs 
+before using the output in a purchase.
 """
 import argparse
 import math
